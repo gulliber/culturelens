@@ -1,0 +1,45 @@
+# CultureLens MVP config
+# Fill in your own API keys where noted.
+run_every_hours: 6
+
+countries:
+  - code: US
+    name: United States
+    lang: en
+  - code: JP
+    name: Japan
+    lang: ja
+  - code: FR
+    name: France
+    lang: fr
+
+sources:
+  google_trends:
+    enabled: true
+    # pull top rising queries per country
+    kw_limit: 20
+  youtube:
+    enabled: true
+    api_key_env: YOUTUBE_API_KEY
+    max_results: 20
+
+translation:
+  # Choose one:
+  mode: "none"        # "none" | "argos" | "deepl"
+  deepl_api_key_env: "DEEPL_API_KEY"
+  # Argos Translate requires manual install; see README for notes.
+
+taxonomy:
+  categories:
+    - sports
+    - politics
+    - entertainment
+    - tech
+    - lifestyle
+    - economy
+    - culture
+    - travel
+    - education
+
+output:
+  dir: "./site/public/data"

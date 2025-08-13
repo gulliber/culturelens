@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CultureLens (MVP)</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;max-width:980px;margin:40px auto;padding:0 16px;line-height:1.5}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+    .card{border:1px solid #ddd;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+    h1{font-size:28px;margin-bottom:8px}
+    h2{font-size:18px;margin:16px 0 8px}
+    .muted{color:#666}
+    .chips span{display:inline-block;border:1px solid #ccc;border-radius:999px;padding:4px 8px;margin:4px;font-size:12px}
+  </style>
+</head>
+<body>
+  <h1>CultureLens (MVP)</h1>
+  <p class="muted">Auto-aggregated cultural trends by country. Data refreshes on each pipeline run.</p>
+  <div id="countries" class="grid"></div>
+<script>
+async function load() {
+  const idx = await fetch('/data/index.json').then(r=>r.json());
+  const container = document.getElementById('countries');
+  for (const code of idx.countries) {
+    const data = await fetch(`/data/${code}.json`).then(r=>r.json());
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h2>${code}</h2>
+      <div class="muted">Generated: ${data.generatedAt}</div>
+      <div class="chips">${
+        Object.entries(data.counts).map(([k,v])=>`<span>${k}: ${v}</span>`).join('')
+      }</div>
+      <details><summary>Summaries</summary><pre>${JSON.stringify(data.summaries, null, 2)}</pre></details>
+      <details><summary>Top Items</summary><ol>${
+        data.items.slice(0,15).map(it=>`<li><a href="${it.url}" target="_blank">${it.title}</a> <small>(${it.source}/${it.category})</small></li>`).join('')
+      }</ol></details>
+    `;
+    container.appendChild(card);
+  }
+}
+load();
+</script>
+</body>
+</html>
